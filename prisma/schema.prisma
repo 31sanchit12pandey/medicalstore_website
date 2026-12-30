@@ -1,0 +1,163 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AvailabilityStatus {
+  IN_STOCK
+  LIMITED_AVAILABILITY
+  CURRENTLY_UNAVAILABLE
+}
+
+model AdminUser {
+  id               String               @id @default(cuid())
+  email            String               @unique
+  name             String
+  passwordHash     String
+  role             String               @default("OWNER")
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+  stockDisclosures StockDisclosureLog[]
+  auditLogs        AuditLog[]
+}
+
+model PharmacyProfile {
+  id                              String    @id @default("default")
+  isDemoMode                      Boolean   @default(true)
+  pharmacyName                    String    @default("")
+  tagline                         String    @default("")
+  heroHeadline                    String    @default("Your Trusted Neighbourhood Pharmacy")
+  heroSubheadline                 String    @default("Find pharmacy information, check medicine availability and connect with our pharmacy team.")
+  logoUrl                         String    @default("")
+  storePhotoUrl                   String    @default("")
+
+  // Address & Contact
+  addressLine1                    String    @default("")
+  addressLine2                    String    @default("")
+  locality                        String    @default("")
+  city                            String    @default("")
+  district                        String    @default("")
+  state                           String    @default("Uttar Pradesh")
+  pincode                         String    @default("")
+  phone                           String    @default("")
+  whatsappNumber                  String    @default("")
+  email                           String    @default("")
+  googleMapsUrl                   String    @default("")
+  googleMapsEmbedUrl              String    @default("")
+  contactVerified                 Boolean   @default(false)
+
+  // Drug Licence Information (UPFSDA)
+  drugLicenceNumber               String    @default("")
+  licenceHolderName               String    @default("")
+  licensedPremisesAddress         String    @default("")
+  licenceCategory                 String    @default("")
+  licenceValidFrom                String    @default("")
+  licenceValidUntil               String    @default("")
+  licenceVerified                 Boolean   @default(false)
+  licenceValidityVerified         Boolean   @default(false)
+
+  // Registered Pharmacist Information
+  pharmacistName                  String    @default("")
+  pharmacistRegistrationNo        String    @default("")
+  pharmacistQualification         String    @default("")
+  pharmacistQualificationVerified Boolean   @default(false)
+  pharmacistDesignation           String    @default("Registered Pharmacist")
+  pharmacistPhotoUrl              String    @default("")
+  pharmacistVerified              Boolean   @default(false)
+
+  // About Us & Operating Hours
+  aboutSummary                    String    @default("")
+  establishedYear                 Int?
+  establishedYearVerified         Boolean   @default(false)
+  servicesJson                    Json      @default("[]")
+  openingHoursJson                Json      @default("[]")
+  hoursNote                       String    @default("")
+
+  // Configurable Stock Disclosure & Hospital Rules
+  stockUpdateFrequencyDays        Int       @default(7)
+  lastStockPublishedAt            DateTime?
+  lastStockUpdatedByName          String    @default("")
+  isHospitalPharmacy              Boolean   @default(false)
+  enableHospitalPriceDisclosure   Boolean   @default(false)
+  regulatoryNoticeText            String    @default("Medicine availability may change. Please contact the pharmacy to confirm before visiting.")
+  complianceDisclaimerText        String    @default("Information displayed on this website is provided by the pharmacy for public reference. This website does not provide medical advice, prescriptions, or medicine substitutions.")
+
+  // SEO, Domain & Analytics
+  publicSiteUrl                   String    @default("")
+  googleSiteVerification          String    @default("")
+  googleAnalyticsId               String    @default("")
+  analyticsPrivacyNotice          String    @default("When Google Analytics is configured by the pharmacy, basic anonymous traffic metrics are collected in accordance with our Privacy Policy.")
+  contentApprovedForLaunch        Boolean   @default(false)
+  updatedAt                       DateTime  @updatedAt
+}
+
+model Medicine {
+  id                 String             @id @default(cuid())
+  medicineName       String
+  brandName          String             @default("")
+  genericName        String             @default("")
+  manufacturer       String             @default("")
+  strength           String             @default("")
+  dosageForm         String             @default("")
+  packSize           String             @default("")
+  availabilityStatus AvailabilityStatus @default(IN_STOCK)
+  ptrPrice           Decimal?           @db.Decimal(10, 2)
+  ptcPrice           Decimal?           @db.Decimal(10, 2)
+  isPublic           Boolean            @default(true)
+  isDemoData         Boolean            @default(false)
+  lastStockUpdatedAt DateTime           @default(now())
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  @@index([isPublic, isDemoData])
+  @@index([medicineName])
+  @@index([genericName])
+  @@index([brandName])
+  @@index([manufacturer])
+  @@index([availabilityStatus])
+}
+
+model StockDisclosureLog {
+  id               String     @id @default(cuid())
+  publishedAt      DateTime   @default(now())
+  updatedByUserId  String?
+  updatedByUser    AdminUser? @relation(fields: [updatedByUserId], references: [id], onDelete: SetNull)
+  updatedByName    String
+  totalMedicines   Int
+  inStockCount     Int
+  limitedCount     Int
+  unavailableCount Int
+  notes            String     @default("")
+  isDemoData       Boolean    @default(false)
+
+  @@index([isDemoData, publishedAt])
+}
+
+model AuditLog {
+  id        String     @id @default(cuid())
+  actorId   String?
+  actor     AdminUser? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  actorName String
+  action    String
+  section   String
+  summary   String
+  createdAt DateTime   @default(now())
+
+  @@index([createdAt])
+}
+
+model ContactInquiry {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  email     String   @default("")
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

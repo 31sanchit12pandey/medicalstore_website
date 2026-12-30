@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 440" fill="none">
+  <rect width="400" height="440" rx="24" fill="#ECFDF5"/>
+  <rect x="16" y="16" width="368" height="408" rx="18" fill="#FFFFFF" stroke="#D1FAE5" stroke-width="2"/>
+  <circle cx="200" cy="150" r="62" fill="#D1FAE5"/>
+  <circle cx="200" cy="138" r="34" fill="#059669"/>
+  <path d="M135 280C135 240 164 214 200 214C236 214 265 240 265 280V326H135V280Z" fill="#065F46"/>
+  <path d="M178 214L200 250L222 214" stroke="#ECFDF5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="168" y="266" width="64" height="22" rx="6" fill="#FFFFFF"/>
+  <rect x="180" y="274" width="40" height="6" rx="3" fill="#10B981"/>
+  <rect x="52" y="346" width="296" height="48" rx="10" fill="#FEF3C7" stroke="#F59E0B"/>
+  <text x="200" y="368" text-anchor="middle" fill="#92400E" font-family="Arial, sans-serif" font-size="13" font-weight="700">DEMO ILLUSTRATION ONLY</text>
+  <text x="200" y="385" text-anchor="middle" fill="#92400E" font-family="Arial, sans-serif" font-size="11">Upload real pharmacist photo before launch</text>
+</svg>
