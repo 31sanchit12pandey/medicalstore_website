@@ -8,11 +8,13 @@ import { AlertCircle, ArrowLeft, Lock, ShieldPlus } from "lucide-react";
 interface AdminLoginFormProps {
   pharmacyName: string;
   isDemoMode: boolean;
+  databaseConfigured?: boolean;
 }
 
 export function AdminLoginForm({
   pharmacyName,
   isDemoMode,
+  databaseConfigured = true,
 }: AdminLoginFormProps) {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -69,7 +71,13 @@ export function AdminLoginForm({
             </div>
           </div>
 
-          {isDemoMode && (
+          {!databaseConfigured && (
+            <div className="rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950">
+              <strong>Demo Preview Deployment:</strong> PostgreSQL (<code>DATABASE_URL</code>) is not connected yet, so the public demo works without a database while Admin Dashboard persistence requires configuring PostgreSQL.
+            </div>
+          )}
+
+          {isDemoMode && databaseConfigured && (
             <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900">
               Demo Mode is currently active. Sign in with the configured owner
               account from your environment setup (`ADMIN_EMAIL` / `ADMIN_PASSWORD`)

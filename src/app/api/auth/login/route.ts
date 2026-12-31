@@ -4,7 +4,7 @@ import {
   signSessionToken,
   verifyPassword,
 } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { isDatabaseConfigured, prisma } from "@/lib/prisma";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { loginSchema } from "@/lib/validations";
 
@@ -35,10 +35,31 @@ export async function POST(request: Request) {
     );
   }
 
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json(
+      {
+        error:
+          "Database (DATABASE_URL) is not configured yet on this deployment. Add PostgreSQL credentials to enable Owner Dashboard sign-in.",
+      },
+      { status: 503 }
+    );
+  }
+
   const email = parsed.data.email.toLowerCase();
-  const user = await prisma.adminUser.findUnique({
-    where: { email },
-  });
+  let user;
+  try {
+    user = await prisma.adminUser.findUnique({
+      where: { email },
+    });
+  } catch {
+    return NextResponse.json(
+      {
+        error:
+          "Database is unreachable or schema has not been pushed yet. Check DATABASE_URL and run prisma db push + db:seed.",
+      },
+      { status: 503 }
+    );
+  }
 
   if (!user) {
     return NextResponse.json(

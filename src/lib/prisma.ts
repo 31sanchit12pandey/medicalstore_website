@@ -7,11 +7,17 @@ const globalForPrisma = globalThis as unknown as {
   pgPool: Pool | undefined;
 };
 
+export function isDatabaseConfigured(): boolean {
+  return Boolean(process.env.DATABASE_URL?.trim());
+}
+
 function createPrismaClient(): PrismaClient {
-  const connectionString = process.env.DATABASE_URL;
+  const connectionString =
+    process.env.DATABASE_URL?.trim() ||
+    "postgresql://postgres:postgres@127.0.0.1:5432/postgres";
   const isLocalPglite =
-    Boolean(connectionString?.includes("connection_limit=1")) ||
-    Boolean(connectionString?.includes("127.0.0.1:5432"));
+    Boolean(connectionString.includes("connection_limit=1")) ||
+    Boolean(connectionString.includes("127.0.0.1:5432"));
 
   const pool =
     globalForPrisma.pgPool ??
@@ -19,7 +25,7 @@ function createPrismaClient(): PrismaClient {
       connectionString,
       max: isLocalPglite ? 1 : 5,
       idleTimeoutMillis: 20_000,
-      connectionTimeoutMillis: 10_000,
+      connectionTimeoutMillis: 4_000,
     });
 
   globalForPrisma.pgPool = pool;

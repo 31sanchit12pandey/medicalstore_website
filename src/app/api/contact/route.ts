@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { isDatabaseConfigured, prisma } from "@/lib/prisma";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { contactInquirySchema } from "@/lib/validations";
 
@@ -30,21 +30,41 @@ export async function POST(request: Request) {
     );
   }
 
-  const inquiry = await prisma.contactInquiry.create({
-    data: {
-      name: parsed.data.name,
-      phone: parsed.data.phone,
-      email: parsed.data.email || "",
-      message: parsed.data.message,
-    },
-  });
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json(
+      {
+        error:
+          "Database storage is not configured in this demo preview. Please use Call Now or WhatsApp directly.",
+      },
+      { status: 503 }
+    );
+  }
 
-  return NextResponse.json(
-    {
-      id: inquiry.id,
-      message:
-        "Your inquiry has been saved for the pharmacy team. For urgent medicine availability confirmation, please call or WhatsApp the store directly.",
-    },
-    { status: 201 }
-  );
+  try {
+    const inquiry = await prisma.contactInquiry.create({
+      data: {
+        name: parsed.data.name,
+        phone: parsed.data.phone,
+        email: parsed.data.email || "",
+        message: parsed.data.message,
+      },
+    });
+
+    return NextResponse.json(
+      {
+        id: inquiry.id,
+        message:
+          "Your inquiry has been saved for the pharmacy team. For urgent medicine availability confirmation, please call or WhatsApp the store directly.",
+      },
+      { status: 201 }
+    );
+  } catch {
+    return NextResponse.json(
+      {
+        error:
+          "Could not save inquiry because the database is currently unreachable. Please call or WhatsApp the pharmacy directly.",
+      },
+      { status: 503 }
+    );
+  }
 }

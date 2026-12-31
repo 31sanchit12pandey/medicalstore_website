@@ -3,6 +3,8 @@ import { getAdminSession } from "@/lib/auth";
 import { getOrCreatePharmacyProfile } from "@/lib/pharmacy-service";
 import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
 
+import { isDatabaseConfigured } from "@/lib/prisma";
+
 export const dynamic = "force-dynamic";
 
 export const metadata = {
@@ -22,6 +24,7 @@ export default async function AdminLoginPage() {
     <AdminLoginForm
       pharmacyName={profile.pharmacyName || "Pharmacy Website Portal"}
       isDemoMode={profile.isDemoMode}
+      databaseConfigured={isDatabaseConfigured()}
     />
   );
 }
