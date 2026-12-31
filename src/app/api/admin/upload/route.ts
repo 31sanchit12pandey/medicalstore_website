@@ -4,7 +4,11 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import {
+  isDatabaseConfigured,
+  prisma,
+  READ_ONLY_DEMO_MESSAGE,
+} from "@/lib/prisma";
 
 const MAX_FILE_SIZE_BYTES = 4 * 1024 * 1024; // 4 MB
 const ALLOWED_MIME: Record<string, string> = {
@@ -39,6 +43,12 @@ export async function POST(request: Request) {
   const session = await getAdminSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json(
+      { error: READ_ONLY_DEMO_MESSAGE },
+      { status: 503 }
+    );
   }
 
   let formData: FormData;

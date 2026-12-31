@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
-import { prisma } from "./prisma";
+import { isDatabaseConfigured, prisma } from "./prisma";
 import {
   SESSION_COOKIE_NAME,
   SESSION_TTL_SECONDS,
@@ -56,6 +56,10 @@ export async function getAdminSession(): Promise<AdminSessionPayload | null> {
 
   const decoded = await verifySessionToken(token);
   if (!decoded) return null;
+
+  if (!isDatabaseConfigured() && decoded.userId === "demo-owner") {
+    return decoded;
+  }
 
   try {
     const user = await prisma.adminUser.findUnique({

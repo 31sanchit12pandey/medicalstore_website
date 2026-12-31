@@ -13,13 +13,14 @@ export interface AdminSessionPayload {
 function getSecretKey(): Uint8Array {
   const secret = process.env.AUTH_SECRET;
   if (!secret || secret.length < 16) {
-    if (process.env.NODE_ENV === "production") {
+    const hasDatabase = Boolean(process.env.DATABASE_URL?.trim());
+    if (process.env.NODE_ENV === "production" && hasDatabase) {
       throw new Error(
         "AUTH_SECRET environment variable must be set and at least 16 characters long in production."
       );
     }
     return new TextEncoder().encode(
-      "dev-only-insecure-fallback-secret-change-me-12345"
+      "demo-preview-only-secret-set-AUTH_SECRET-for-production"
     );
   }
   return new TextEncoder().encode(secret);

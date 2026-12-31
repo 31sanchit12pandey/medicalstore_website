@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
+import { DEMO_MEDICINES, DEMO_PHARMACY_PROFILE } from "@/lib/demo-data";
 import { getOrCreatePharmacyProfile } from "@/lib/pharmacy-service";
-import { prisma } from "@/lib/prisma";
+import {
+  isDatabaseConfigured,
+  prisma,
+  READ_ONLY_DEMO_MESSAGE,
+} from "@/lib/prisma";
 import { revalidatePublicSite } from "@/lib/revalidate-site";
 import { medicineInputSchema } from "@/lib/validations";
 
@@ -9,6 +14,22 @@ export async function GET(request: Request) {
   const session = await getAdminSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  if (!isDatabaseConfigured()) {
+    const iso = DEMO_PHARMACY_PROFILE.lastStockPublishedAt.toISOString();
+    return NextResponse.json({
+      isDemoMode: true,
+      medicines: DEMO_MEDICINES.map((m, idx) => ({
+        id: `demo-med-${idx + 1}`,
+        ...m,
+        isPublic: true,
+        isDemoData: true,
+        lastStockUpdatedAt: iso,
+        createdAt: iso,
+        updatedAt: iso,
+      })),
+    });
   }
 
   const profile = await getOrCreatePharmacyProfile();
@@ -49,6 +70,12 @@ export async function POST(request: Request) {
   const session = await getAdminSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json(
+      { error: READ_ONLY_DEMO_MESSAGE },
+      { status: 503 }
+    );
   }
 
   let body: unknown;

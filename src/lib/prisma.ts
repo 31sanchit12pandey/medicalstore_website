@@ -11,6 +11,9 @@ export function isDatabaseConfigured(): boolean {
   return Boolean(process.env.DATABASE_URL?.trim());
 }
 
+export const READ_ONLY_DEMO_MESSAGE =
+  "Read-only Demo Preview: Connect PostgreSQL (DATABASE_URL) in environment variables to save changes permanently.";
+
 function createPrismaClient(): PrismaClient {
   const connectionString =
     process.env.DATABASE_URL?.trim() ||

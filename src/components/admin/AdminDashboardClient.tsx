@@ -379,6 +379,15 @@ export function AdminDashboardClient({
 
         {/* Main Workspace */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8 min-w-0 space-y-6">
+          {!initial.databaseConfigured && (
+            <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs sm:text-sm text-amber-950 no-print">
+              <strong>Read-Only Demo Preview (No Database Connected):</strong>{" "}
+              You can inspect all 12 management modules and download preview QR
+              codes. Configure PostgreSQL (<code>DATABASE_URL</code>) in
+              environment variables to save edits permanently.
+            </div>
+          )}
+
           {statusBanner && (
             <div
               className={`rounded-xl border px-4 py-3 text-sm flex items-center gap-2 no-print ${

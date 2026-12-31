@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import { getOrCreatePharmacyProfile } from "@/lib/pharmacy-service";
-import { prisma } from "@/lib/prisma";
+import {
+  isDatabaseConfigured,
+  prisma,
+  READ_ONLY_DEMO_MESSAGE,
+} from "@/lib/prisma";
 import { revalidatePublicSite } from "@/lib/revalidate-site";
 import { stockPublishSchema } from "@/lib/validations";
 
@@ -16,6 +20,12 @@ export async function POST(request: Request) {
   const session = await getAdminSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json(
+      { error: READ_ONLY_DEMO_MESSAGE },
+      { status: 503 }
+    );
   }
 
   let body: unknown;

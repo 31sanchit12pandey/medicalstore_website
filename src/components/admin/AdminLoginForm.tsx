@@ -72,8 +72,16 @@ export function AdminLoginForm({
           </div>
 
           {!databaseConfigured && (
-            <div className="rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950">
-              <strong>Demo Preview Deployment:</strong> PostgreSQL (<code>DATABASE_URL</code>) is not connected yet, so the public demo works without a database while Admin Dashboard persistence requires configuring PostgreSQL.
+            <div className="rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950 space-y-1">
+              <p>
+                <strong>Demo Preview Mode (No Database Connected):</strong> Sign
+                in with the demo owner account to preview all 12 Admin Dashboard
+                modules in read-only mode.
+              </p>
+              <p className="text-amber-900">
+                Add PostgreSQL (<code>DATABASE_URL</code>) in environment
+                variables to enable saving changes.
+              </p>
             </div>
           )}
 

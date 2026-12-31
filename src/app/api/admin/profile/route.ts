@@ -6,8 +6,13 @@ import {
   parseOpeningHours,
   parseServices,
 } from "@/lib/compliance";
+import { DEMO_MEDICINES, DEMO_PHARMACY_PROFILE } from "@/lib/demo-data";
 import { getOrCreatePharmacyProfile } from "@/lib/pharmacy-service";
-import { prisma } from "@/lib/prisma";
+import {
+  isDatabaseConfigured,
+  prisma,
+  READ_ONLY_DEMO_MESSAGE,
+} from "@/lib/prisma";
 import { revalidatePublicSite } from "@/lib/revalidate-site";
 import { profileUpdateSchema } from "@/lib/validations";
 
@@ -15,6 +20,33 @@ export async function GET() {
   const session = await getAdminSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  if (!isDatabaseConfigured()) {
+    const demoProfile = {
+      ...DEMO_PHARMACY_PROFILE,
+      services: DEMO_PHARMACY_PROFILE.servicesJson,
+      openingHours: DEMO_PHARMACY_PROFILE.openingHoursJson,
+    };
+    return NextResponse.json({
+      profile: demoProfile,
+      counts: {
+        publicMedicineCount: DEMO_MEDICINES.length,
+        totalMedicineCount: DEMO_MEDICINES.length,
+        unreadInquiriesCount: 0,
+      },
+      compliance: evaluateComplianceReadiness(
+        demoProfile as unknown as Parameters<typeof evaluateComplianceReadiness>[0],
+        DEMO_MEDICINES.length
+      ),
+      freshness: getStockFreshness(
+        demoProfile.lastStockPublishedAt,
+        demoProfile.stockUpdateFrequencyDays
+      ),
+      cloudinaryConfigured: false,
+      stockLogs: [],
+      auditLogs: [],
+    });
   }
 
   const profile = await getOrCreatePharmacyProfile();
@@ -78,6 +110,12 @@ export async function PUT(request: Request) {
   const session = await getAdminSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json(
+      { error: READ_ONLY_DEMO_MESSAGE },
+      { status: 503 }
+    );
   }
 
   let body: unknown;

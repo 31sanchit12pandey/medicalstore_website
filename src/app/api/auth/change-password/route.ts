@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getAdminSession, hashPassword, verifyPassword } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import {
+  isDatabaseConfigured,
+  prisma,
+  READ_ONLY_DEMO_MESSAGE,
+} from "@/lib/prisma";
 
 const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, "Current password is required."),
@@ -15,6 +19,12 @@ export async function POST(request: Request) {
   const session = await getAdminSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json(
+      { error: READ_ONLY_DEMO_MESSAGE },
+      { status: 503 }
+    );
   }
 
   let body: unknown;

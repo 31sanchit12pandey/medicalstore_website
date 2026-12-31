@@ -116,6 +116,7 @@ export interface ContactInquiryDTO {
 }
 
 export interface AdminInitialPayload {
+  databaseConfigured: boolean;
   user: {
     userId: string;
     email: string;

@@ -35,17 +35,42 @@ export async function POST(request: Request) {
     );
   }
 
+  const email = parsed.data.email.toLowerCase();
+
   if (!isDatabaseConfigured()) {
-    return NextResponse.json(
-      {
-        error:
-          "Database (DATABASE_URL) is not configured yet on this deployment. Add PostgreSQL credentials to enable Owner Dashboard sign-in.",
+    const demoEmail = (
+      process.env.ADMIN_EMAIL || "ownerdemo11@gmail.com"
+    ).toLowerCase();
+    const demoPassword = process.env.ADMIN_PASSWORD || "12345678";
+
+    if (email !== demoEmail || parsed.data.password !== demoPassword) {
+      return NextResponse.json(
+        { error: "Invalid email or password." },
+        { status: 401 }
+      );
+    }
+
+    const demoUser = {
+      userId: "demo-owner",
+      email: demoEmail,
+      name: "Pharmacy Owner (Demo Preview)",
+      role: "OWNER",
+    };
+
+    const token = await signSessionToken(demoUser);
+    await setSessionCookie(token);
+
+    return NextResponse.json({
+      user: {
+        id: demoUser.userId,
+        email: demoUser.email,
+        name: demoUser.name,
+        role: demoUser.role,
       },
-      { status: 503 }
-    );
+      demoPreview: true,
+    });
   }
 
-  const email = parsed.data.email.toLowerCase();
   let user;
   try {
     user = await prisma.adminUser.findUnique({
