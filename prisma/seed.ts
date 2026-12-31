@@ -1,4 +1,4 @@
-import { Prisma, PrismaClient } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import {
   DEMO_MEDICINES,
@@ -13,15 +13,14 @@ if (typeof process.loadEnvFile === "function") {
   }
 }
 
-const prisma = new PrismaClient();
+import { prisma } from "../src/lib/prisma";
 
 async function main() {
   const adminEmail = (
-    process.env.ADMIN_EMAIL || "owner@example-pharmacy.in"
+    process.env.ADMIN_EMAIL || "ownerdemo11@gmail.com"
   ).toLowerCase();
   const adminName = process.env.ADMIN_NAME || "Pharmacy Owner";
-  const adminPassword =
-    process.env.ADMIN_PASSWORD || "ChangeMeStrongPassword123!";
+  const adminPassword = process.env.ADMIN_PASSWORD || "12345678";
 
   const existingAdmin = await prisma.adminUser.findUnique({
     where: { email: adminEmail },
