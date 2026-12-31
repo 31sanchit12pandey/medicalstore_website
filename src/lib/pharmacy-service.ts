@@ -41,6 +41,7 @@ export async function getSafeLayoutProfile() {
       publicSiteUrl: process.env.NEXT_PUBLIC_SITE_URL || "",
       googleSiteVerification: "",
       googleAnalyticsId: "",
+      updatedAt: new Date(),
     };
   }
 }

@@ -10,19 +10,19 @@ const globalForPrisma = globalThis as unknown as {
 function createPrismaClient(): PrismaClient {
   const connectionString = process.env.DATABASE_URL;
   const isLocalPglite =
-    connectionString?.includes("connection_limit=1") ||
-    connectionString?.includes("127.0.0.1:5432");
+    Boolean(connectionString?.includes("connection_limit=1")) ||
+    Boolean(connectionString?.includes("127.0.0.1:5432"));
 
   const pool =
     globalForPrisma.pgPool ??
     new Pool({
       connectionString,
-      max: isLocalPglite ? 1 : 10,
+      max: isLocalPglite ? 1 : 5,
+      idleTimeoutMillis: 20_000,
+      connectionTimeoutMillis: 10_000,
     });
 
-  if (process.env.NODE_ENV !== "production") {
-    globalForPrisma.pgPool = pool;
-  }
+  globalForPrisma.pgPool = pool;
 
   const adapter = new PrismaPg(pool);
   return new PrismaClient({
@@ -32,7 +32,4 @@ function createPrismaClient(): PrismaClient {
 }
 
 export const prisma = globalForPrisma.prisma ?? createPrismaClient();
-
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = prisma;
-}
+globalForPrisma.prisma = prisma;

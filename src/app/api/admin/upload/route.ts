@@ -129,22 +129,32 @@ export async function POST(request: Request) {
     });
   }
 
-  const uploadDir = path.join(process.cwd(), "public", "uploads");
-  await fs.mkdir(uploadDir, { recursive: true });
-  const filename = `${folder}-${crypto.randomUUID()}.${ext}`;
-  const targetPath = path.join(uploadDir, filename);
-  await fs.writeFile(targetPath, buffer);
+  try {
+    const uploadDir = path.join(process.cwd(), "public", "uploads");
+    await fs.mkdir(uploadDir, { recursive: true });
+    const filename = `${folder}-${crypto.randomUUID()}.${ext}`;
+    const targetPath = path.join(uploadDir, filename);
+    await fs.writeFile(targetPath, buffer);
 
-  const url = `/uploads/${filename}`;
-  await prisma.auditLog.create({
-    data: {
-      actorId: session.userId,
-      actorName: session.name,
-      action: "IMAGE_UPLOADED",
-      section: folder,
-      summary: `Uploaded ${folder} image to local storage (${url}).`,
-    },
-  });
+    const url = `/uploads/${filename}`;
+    await prisma.auditLog.create({
+      data: {
+        actorId: session.userId,
+        actorName: session.name,
+        action: "IMAGE_UPLOADED",
+        section: folder,
+        summary: `Uploaded ${folder} image to local storage (${url}).`,
+      },
+    });
 
-  return NextResponse.json({ url, storage: "local" });
+    return NextResponse.json({ url, storage: "local" });
+  } catch {
+    return NextResponse.json(
+      {
+        error:
+          "Serverless deployment has a read-only filesystem. Configure CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET in environment variables for image uploads.",
+      },
+      { status: 400 }
+    );
+  }
 }

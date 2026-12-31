@@ -5,6 +5,14 @@ import {
   DEMO_PHARMACY_PROFILE,
 } from "../src/lib/demo-data";
 
+if (typeof process.loadEnvFile === "function") {
+  try {
+    process.loadEnvFile();
+  } catch {
+    // .env may not exist when environment variables are injected directly
+  }
+}
+
 const prisma = new PrismaClient();
 
 async function main() {

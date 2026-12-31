@@ -1,32 +1,20 @@
 import bcrypt from "bcryptjs";
-import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { prisma } from "./prisma";
+import {
+  SESSION_COOKIE_NAME,
+  SESSION_TTL_SECONDS,
+  signSessionToken,
+  verifySessionToken,
+  type AdminSessionPayload,
+} from "./session-token";
 
-export const SESSION_COOKIE_NAME = "pharmacy_admin_session";
-const SESSION_TTL_SECONDS = 60 * 60 * 12; // 12 hours
-
-export interface AdminSessionPayload {
-  userId: string;
-  email: string;
-  name: string;
-  role: string;
-}
-
-function getSecretKey(): Uint8Array {
-  const secret = process.env.AUTH_SECRET;
-  if (!secret || secret.length < 16) {
-    if (process.env.NODE_ENV === "production") {
-      throw new Error(
-        "AUTH_SECRET environment variable must be set and at least 16 characters long in production."
-      );
-    }
-    return new TextEncoder().encode(
-      "dev-only-insecure-fallback-secret-change-me-12345"
-    );
-  }
-  return new TextEncoder().encode(secret);
-}
+export {
+  SESSION_COOKIE_NAME,
+  signSessionToken,
+  verifySessionToken,
+  type AdminSessionPayload,
+};
 
 export async function hashPassword(plain: string): Promise<string> {
   return bcrypt.hash(plain, 12);
@@ -37,40 +25,6 @@ export async function verifyPassword(
   hash: string
 ): Promise<boolean> {
   return bcrypt.compare(plain, hash);
-}
-
-export async function signSessionToken(
-  payload: AdminSessionPayload
-): Promise<string> {
-  return new SignJWT({
-    email: payload.email,
-    name: payload.name,
-    role: payload.role,
-  })
-    .setProtectedHeader({ alg: "HS256" })
-    .setSubject(payload.userId)
-    .setIssuedAt()
-    .setExpirationTime(`${SESSION_TTL_SECONDS}s`)
-    .sign(getSecretKey());
-}
-
-export async function verifySessionToken(
-  token: string
-): Promise<AdminSessionPayload | null> {
-  try {
-    const { payload } = await jwtVerify(token, getSecretKey());
-    if (!payload.sub || typeof payload.email !== "string") {
-      return null;
-    }
-    return {
-      userId: payload.sub,
-      email: payload.email,
-      name: typeof payload.name === "string" ? payload.name : "Pharmacy Owner",
-      role: typeof payload.role === "string" ? payload.role : "OWNER",
-    };
-  } catch {
-    return null;
-  }
 }
 
 export async function setSessionCookie(token: string): Promise<void> {

@@ -43,7 +43,22 @@ Copy `.env.example` to your hosting provider's environment settings and configur
 
 ## 3. Hosting, Domain & HTTPS Configuration
 
-### Option A: Vercel / Managed Next.js Hosting
+### Option A: Netlify (Next.js Runtime + Cloud PostgreSQL)
+1. Provision a cloud PostgreSQL database (for example **Neon** or **Supabase** — never `localhost` or `127.0.0.1`).
+2. Push your code to GitHub/GitLab and import the site in Netlify. The repository includes [`netlify.toml`](./netlify.toml) (`NODE_VERSION = "22"`, `NPM_FLAGS = "--legacy-peer-deps"`, and `npx prisma generate && npm run build`) and `binaryTargets = ["native", "rhel-openssl-3.0.x"]` in [`prisma/schema.prisma`](./prisma/schema.prisma).
+3. In **Netlify → Site configuration → Environment variables**, set:
+   - `DATABASE_URL` (your Neon/Supabase Postgres connection string with `?sslmode=require`)
+   - `AUTH_SECRET` (random 32+ character secret)
+   - `NEXT_PUBLIC_SITE_URL` (your `https://...` Netlify or custom domain)
+   - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (required on Netlify for image uploads, since serverless functions have a read-only filesystem)
+4. Push schema & seed your cloud database once from your local terminal (with `DATABASE_URL` set to the cloud URL):
+   ```bash
+   npx prisma db push
+   npm run db:seed
+   ```
+5. Trigger a deploy in Netlify and verify `https://your-site.netlify.app/api/health`.
+
+### Option B: Vercel / Managed Next.js Hosting
 1. Connect the repository to your hosting provider.
 2. Set Build Command: `npm run build` (`prisma generate && next build`).
 3. Add all production environment variables.
